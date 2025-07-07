@@ -1,0 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.custom-gradient-bg {
+  background: linear-gradient(360deg, rgba(64, 0, 246, 0) 50%, rgba(145, 108, 255, 0.5) 100%), #121212;
+}
