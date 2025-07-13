@@ -16,10 +16,8 @@ export default function Header() {
   const { hasLogin, userInfo } = useGlobalStore();
 
   return (
-    <>
-      <div className="flex items-center justify-between bg-[#10828d] p-2 text-white">
-        <div>网易云音乐下载</div>
-
+    <div className="sticky top-0 z-50">
+      <div className="flex items-center justify-between p-2 font-bold">
         <Search />
 
         <div>
@@ -28,7 +26,7 @@ export default function Header() {
           ) : (
             <Button
               type="text"
-              className="text-white hover:text-white"
+              className="hover:text-white"
               onClick={() => qrLoginModalRef.current?.open()}
             >
               二维码登录
@@ -38,6 +36,6 @@ export default function Header() {
       </div>
 
       <QrLoginModal ref={qrLoginModalRef} />
-    </>
+    </div>
   );
 }

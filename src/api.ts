@@ -1,6 +1,14 @@
-import axios from 'axios';
-import { LoginStatusResult, SearchMusicResult } from './type';
+import axios, { AxiosProgressEvent } from 'axios';
+import {
+  GetSongDownloadUrlResult,
+  LoginStatusResult,
+  PlaylistItemType,
+  SearchMusicResult,
+  SongItemType,
+} from './type';
 import CryptoJS from 'crypto-js';
+import { SoundQualityLevelEnum } from './enum';
+import { generateRandomIPv4 } from './utils';
 
 enum UrlEnum {
   Search = '/cloudsearch',
@@ -10,17 +18,26 @@ enum UrlEnum {
   QrImg = '/login/qr/create',
   QrStatusCheck = '/login/qr/check',
   Logout = '/logout',
+  GetUserPlaylist = '/user/playlist',
+  GetMusicUrl = '/song/url/v1',
+  SongDownload = '/song/download/url',
+  GetSongInfo = '/api/song/download',
+  GetPlaylistSongs = '/playlist/track/all',
+  GetPlaylistDetail = '/playlist/detail',
 }
 
 export const api = axios.create({
-  baseURL: 'https://netease-cloud-music-brxsrgfut-lxdlls-projects.vercel.app',
+  baseURL: 'https://netease-cloud-music-pupkwki3m-lxdlls-projects.vercel.app',
   withCredentials: true,
 });
 
 export const searchMusic = (
-  keyword: string
+  keyword: string,
+  limit: number = 10
 ): Promise<{ data: SearchMusicResult }> => {
-  return api.get(`${UrlEnum.Search}?keywords=${keyword}`);
+  return api.get(
+    `${UrlEnum.Search}?keywords=${keyword}&limit=${limit}&realIP=116.25.146.177`
+  );
 };
 
 export const getLoginStatus = (cookie: string): Promise<LoginStatusResult> => {
@@ -76,4 +93,67 @@ export const qrStatusCheck = async (
     statusCode,
     cookie,
   };
+};
+
+export const getMusicUrl = (ids: number[], level: SoundQualityLevelEnum) => {
+  return api.get(
+    `${UrlEnum.GetMusicUrl}?id=${ids.join(',')}&level=${level}&timestamp=${Date.now()}`
+  );
+};
+
+export const getUserPlaylist = async (
+  uid: number,
+  limit: number = 30
+): Promise<{
+  data: {
+    code: number;
+    more: boolean;
+    playlist: PlaylistItemType[];
+  };
+}> => {
+  return api.get(
+    `${UrlEnum.GetUserPlaylist}?uid=${uid}&limit=${limit}&timestamp=${Date.now()}`
+  );
+};
+
+export const getSongDownloadUrl = async (
+  id: number
+): Promise<GetSongDownloadUrlResult> => {
+  return api.get(
+    `${UrlEnum.SongDownload}?id=${id}&br=320000&timestamp=${Date.now()}`
+  );
+};
+
+export const downloadMusic = async (
+  downloadUrl: string,
+  onDownloadProgress: (progressEvent: AxiosProgressEvent) => void = () => {}
+) => {
+  const params = new URLSearchParams();
+  params.set('url', downloadUrl);
+  params.set('timestamp', Date.now().toString());
+  params.set('realIP', generateRandomIPv4());
+
+  return api.get(`${UrlEnum.GetSongInfo}?${params.toString()}`, {
+    responseType: 'blob',
+    onDownloadProgress,
+  });
+};
+
+export const getPlaylistSongs = async (
+  id: number,
+  limit: number = 10
+): Promise<{
+  data: {
+    songs: SongItemType[];
+  };
+}> => {
+  return api.get(
+    `${UrlEnum.GetPlaylistSongs}?id=${id}&limit=${limit}&timestamp=${Date.now()}`
+  );
+};
+
+export const getPlaylistDetail = async (id: number) => {
+  return api.get(
+    `${UrlEnum.GetPlaylistDetail}?id=${id}&timestamp=${Date.now()}`
+  );
 };

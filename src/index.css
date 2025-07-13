@@ -3,5 +3,10 @@
 @tailwind utilities;
 
 .custom-gradient-bg {
-  background: linear-gradient(360deg, rgba(64, 0, 246, 0) 50%, rgba(145, 108, 255, 0.5) 100%), #121212;
+  /* background: linear-gradient(360deg, rgba(64, 0, 246, 0) 50%, rgba(145, 108, 255, 0.5) 100%), #121212; */
+  background: linear-gradient(45deg, #F4F4FD 2%, #DFDDF3 100%);
+}
+
+body {
+  background-color: #f7f8fb;
 }

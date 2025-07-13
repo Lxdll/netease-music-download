@@ -10,6 +10,7 @@ export type SongItemType = {
   id: number;
   name: string;
   dt: number;
+  url?: string;
   al: {
     id: number;
     name: string;
@@ -23,6 +24,7 @@ export type ArtistItemType = {
 };
 
 export type UserInfo = {
+  userId: number;
   avatarImgId: number;
   avatarUrl: string;
   nickname: string;
@@ -36,3 +38,29 @@ export type LoginStatusResult = {
     };
   };
 };
+
+export interface CurrentPlayingMusic extends SongItemType {
+  // url: string;
+}
+
+export interface GetSongDownloadUrlResult {
+  data: {
+    code: number;
+    data: {
+      id: number;
+      url: string;
+    };
+  };
+}
+
+export interface PlaylistItemType {
+  coverImgUrl: string;
+  name: string;
+  id: number;
+  createTime: number;
+  playCount: number;
+  creator: {
+    nickname: string;
+    avatarUrl: string;
+  };
+}

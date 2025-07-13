@@ -2,12 +2,29 @@ import { useEffect } from 'react';
 import Header from './components/Header';
 import Operation from './components/Operation';
 import { useGlobalStore } from './store';
-import { getLoginStatus } from './api';
+import { downloadMusic, getLoginStatus, getUserPlaylist } from './api';
 import { formatUserInfo } from './utils';
-import { Spin } from 'antd';
+import { Button, Spin } from 'antd';
+import { UserInfo } from './type';
+import Player from './components/Player';
+import Side from './components/Side';
 
 function App() {
-  const { setUserInfo, loading } = useGlobalStore();
+  const { setUserInfo, loading, setUserPlaylist } = useGlobalStore();
+
+  const getPlaylist = async (userInfo: UserInfo | null) => {
+    if (!userInfo || !userInfo.userId) return;
+
+    const res = await getUserPlaylist(userInfo.userId);
+    console.log(
+      '%c [ userPlaylist ]',
+      'font-size:13px; background:pink; color:#bf2c9f;',
+      res
+    );
+
+    const playlist = res.data?.playlist || [];
+    setUserPlaylist(playlist);
+  };
 
   useEffect(() => {
     (async () => {
@@ -20,14 +37,22 @@ function App() {
       );
       const userInfo = formatUserInfo(res);
       setUserInfo(userInfo);
+
+      getPlaylist(userInfo);
     })();
   }, []);
 
   return (
     <Spin spinning={loading}>
-      <div className="flex h-screen flex-col bg-black">
-        <Header />
-        <Operation />
+      <div className="flex h-screen flex-col">
+        {/* <Header />
+        <Operation /> */}
+        <div className="flex flex-1 overflow-hidden">
+          <Side />
+          <Operation />
+        </div>
+
+        <Player />
       </div>
     </Spin>
   );

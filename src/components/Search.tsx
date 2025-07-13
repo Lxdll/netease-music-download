@@ -3,45 +3,72 @@
  * description
  */
 import { useGlobalStore } from '@/store';
-import { Button, Input } from 'antd';
-import { debounce, throttle } from 'lodash';
-import { ChangeEvent, useCallback, useMemo } from 'react';
-import axios from 'axios';
-import { searchMusic } from '@/api';
+import { Input, message } from 'antd';
+import { debounce } from 'lodash';
+import { useEffect, useMemo, useState } from 'react';
+import { getSongDownloadUrl, searchMusic } from '@/api';
+import { constructIdUrlMap, fillSongUrl, formatSongs } from '@/utils';
 
-interface SearchProps {}
+export default function Search() {
+  const { keyword, setKeyword, setSearchResult, setLoading } = useGlobalStore();
 
-export default function Search(props: SearchProps) {
-  const { keyword, setKeyword, setSearchResult } = useGlobalStore();
+  const [currentKeyword, setCurrentKeyword] = useState<string>('');
 
-  const debounceOnKeywordChange = useMemo(
-    () =>
-      debounce(async (newKeyword: string) => {
-        if (!newKeyword) return;
+  // useEffect(() => {
+  //   const defaultKeyword = '1';
+  //   setKeyword(defaultKeyword);
+  //   debounceOnKeywordChange(defaultKeyword);
+  // }, []);
 
-        const result = await searchMusic(newKeyword);
-        console.log(
-          '%c [ searchMusicResults ]',
-          'font-size:13px; background:pink; color:#bf2c9f;',
-          result
-        );
+  const fetchMusicUrl = async (idList: number[]) => {
+    const promises = idList.map((id) => getSongDownloadUrl(id));
+    const urls = await Promise.all(promises);
 
-        setSearchResult(result.data);
-      }, 200),
-    []
-  );
+    return urls;
+  };
+
+  const onKeywordChange = async (newKeyword: string) => {
+    if (newKeyword === keyword) return;
+
+    try {
+      setLoading(true);
+      setKeyword(newKeyword);
+
+      const result = await searchMusic(newKeyword);
+      const songs = await fillSongUrl(result.data?.result?.songs || []);
+
+      setSearchResult({
+        hasMore: result.data?.result?.hasMore || false,
+        songs,
+        songCount: result.data?.result?.songCount || 0,
+      });
+    } catch (error) {
+      message.error('搜索失败，请稍后再试！');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (e) => {
+    const key = e.key;
+
+    if (key === 'Enter') {
+      onKeywordChange(currentKeyword);
+    }
+  };
 
   return (
     <Input
       style={{ width: 200 }}
       // className="mt-10"
-      value={keyword}
+      value={currentKeyword}
       placeholder="输入要搜索的网易云歌曲"
+      onKeyDown={handleKeyDown}
       onChange={(e) => {
         const newVal = e.target.value;
-        setKeyword(newVal);
+        setCurrentKeyword(newVal);
 
-        debounceOnKeywordChange(newVal);
+        // debounceOnKeywordChange(newVal);
       }}
     />
   );
